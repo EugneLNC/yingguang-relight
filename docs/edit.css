@@ -1,0 +1,176 @@
+/* SPDX-License-Identifier: CPAL-1.0
+The contents of this file are subject to the Common Public Attribution License Version 1.0 (the “License”); you may not use this file except in compliance with the License. You may obtain a copy of the License at https://github.com/EugneLNC/yingguang-relight/blob/main/LICENSE. The License is based on the Mozilla Public License Version 1.1 but Sections 14 and 15 have been added to cover use of software over a computer network and provide for limited attribution for the Original Developer. In addition, Exhibit A has been modified to be consistent with Exhibit B.
+Software distributed under the License is distributed on an “AS IS” basis, WITHOUT WARRANTY OF ANY KIND, either express or implied. See the License for the specific language governing rights and limitations under the License.
+The Original Code is Yingguang Relight.
+The Initial Developer of the Original Code is EugneLNC. All portions of the code written by EugneLNC are Copyright (c) 2026 EugneLNC. All Rights Reserved.
+Third-party materials retain their own terms. See docs/engine/NOTICE.txt. */
+/* Paired preview, sharing and responsive light controls. */
+#before{height:100%;width:100%;display:block}
+#pair{color:#c4c6cd;height:31px;margin-right:13px;gap:5px;padding-inline:9px}
+#pair[aria-pressed=true]{color:#ffd092;background:#ffc16e14}
+#beforeBox{position:absolute;pointer-events:none;box-shadow:0 3px 16px #0005}
+.pairLabel{background:#121416cc;border-radius:5px;position:absolute;pointer-events:none;padding:4px 10px;color:white;font-size:13px;z-index:1}
+#afterTag{color:#ffe0b6}
+#guide{scrollbar-width:thin}
+#guide .sectionhead{position:sticky;top:-24px;background:#202125;padding:24px 0;height:64px}
+#toast{z-index:15}
+@media(min-width:841px) and (max-width:1040px){
+ .toprow{padding-inline:8px}#pair{padding-inline:6px;margin-right:3px}
+ .zoom .icon{width:24px}#pair svg{display:none}#fit{min-width:36px}
+ .zoom button{padding:0 4px}#faceZoom{margin-right:2px;padding-inline:6px}
+}
+@media(max-width:840px){
+ #pair{margin-right:4px;padding:0 5px;font-size:12px}
+ #pair svg{display:none}
+ aside{order:1}
+ #presets{gap:7px}#presets canvas{height:40px}#presets button{flex-basis:63px}
+ #faceZoom{margin-right:2px}
+ .privacy{padding:12px}
+}
+@media(max-width:540px){
+ #pair{display:none}
+ .actions button:not(.icon) svg{display:none}
+ #fit{min-width:34px}
+ .status{padding-inline:6px}
+ #layers button{padding-inline:6px}
+ .toprow{padding-inline:6px}
+ #faceZoom{padding-inline:4px}
+ .actions .icon,.zoom .icon{width:24px}
+ .striphead button{height:26px}
+}
+#publicURL{width:100%;padding:11px;margin-top:12px;border-radius:7px;border:1px solid #565961;background:#121417}
+@media(max-width:950px){#shareLink span{display:none}#shareLink{width:30px;padding:0}}
+@media(max-width:390px){header .brand{font-size:0;gap:0}header .brand svg{width:25px}header #reset{width:24px;padding:0}}
+
+/* Simultaneous access to the light rig and the active emitter's settings. */
+#studioPanel .block{padding:16px 20px}
+#studioPanel .first{padding-bottom:12px}
+#lightFit{margin:8px 0 0}
+#fitStatus{font-size:13px}
+#fitStatus:before{flex:none}
+#lights{margin:11px 0 13px}
+#rigViews button,#flip,#xyz .row label,#byAngle summary{font-size:14px}
+#word{font-size:13px;color:#b4b9c3}
+#rig{height:clamp(145px,18.5dvh,214px)}
+#rigHint{font-size:12px;gap:4px}
+#studioPanel :is(#sliders,#ambient,#form,#correction) .ctrl{display:flex;align-items:center;gap:10px;min-height:36px;margin:0}
+#studioPanel :is(#sliders,#ambient,#form,#correction) .row{display:contents}
+#studioPanel :is(#sliders,#ambient,#form,#correction) .num{order:2;min-width:66px;padding-inline:6px}
+#studioPanel :is(#sliders,#ambient,#form,#correction) .num input{width:36px}
+#studioPanel :is(#sliders,#ambient,#form,#correction) input[type=range]{order:1;flex:1;min-width:36px;margin:0;height:27px}
+#sliders label,#form label{min-width:65px}
+#ambient label,#correction label{min-width:86px}
+#sliders,#ambient{margin-top:9px}
+#form{margin-top:13px;padding-top:10px}
+#lighting .colorRow{margin:10px 0 0}
+#byAngle summary,#originalLight summary{cursor:pointer;color:#c5c7ce;padding:7px 0 3px;font-size:14px}
+#byAngle summary:hover,#originalLight summary:hover{color:white}
+#byAngle[open] summary,#originalLight[open] summary{color:#ffe0b0}
+summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#originalLight{border-top:1px solid var(--line);padding-top:7px;margin-top:12px}
+#originalLight p{color:#b5b8c1;font-size:13px;line-height:1.6;margin:8px 0}
+#correction{margin:4px 0 0}
+#guide .sectionhead{z-index:1}
+#guide p:first-of-type{margin-top:0}
+@media(min-width:841px) and (max-height:840px){
+ #studioPanel .block{padding:12px 18px}
+ #studioPanel .first{padding-bottom:9px}
+ #lightFit{margin-top:5px}
+ #lights{margin:8px 0 9px}
+ #rigViews{margin:6px 0}
+ #rig{height:clamp(124px,18.4dvh,154px)}
+ #rigHint{margin:5px 0}
+ #xyz .ctrl{height:31px}
+ #sliders,#ambient{margin-top:6px}
+ #studioPanel :is(#sliders,#ambient,#form,#correction) .ctrl{min-height:32px}
+ #lighting .colorRow{margin-top:6px}
+}
+@media(max-width:840px){
+ #studioPanel .block{padding:14px 17px}
+ #rig{height:clamp(152px,22dvh,195px)}
+ #studioPanel :is(#sliders,#ambient,#form,#correction) .ctrl{min-height:41px}
+ #studioPanel :is(#sliders,#ambient,#form,#correction) input[type=range]{height:36px}
+ #studioPanel .ctrl{scroll-margin-top:calc(90px + clamp(186px,40dvh,510px))}
+ #byAngle summary,#originalLight summary{padding-block:9px}
+ #fitStatus{font-size:12px}
+}
+@media(max-width:540px){#shareLink{width:24px}}
+@media(max-width:370px){#fit{display:none}#fitbtn{display:inline-flex}#filename{max-width:19%}.actions button{padding-inline:3px}}
+@media(max-width:355px){
+ #studioPanel .block{padding-inline:12px}
+ #rigHint{font-size:12px}#lights button{gap:4px}
+ .striphead{padding:0}.strip{padding-inline:8px}
+}
+
+/* Presets and orientation */
+.striphead{gap:13px;margin-bottom:9px}
+.striphead strong{font-size:15px}
+#counts{display:flex;gap:3px;background:#101113;border-radius:7px;padding:3px}
+#counts button{font-size:14px;padding:0 16px;height:26px;border-radius:5px;color:#b4b7be;font-weight:500}
+#counts button[aria-pressed=true]{color:#ffd190;background:#423427;box-shadow:0 1px 3px #0003}
+#samples{margin-left:0;border-left:1px solid #3c3d40;padding-left:13px}
+#presets{gap:clamp(8px,1vw,16px);scrollbar-width:thin}
+#presets button{position:relative;flex-basis:82px;font-size:14px;gap:5px}
+#presets canvas{height:clamp(62px,9.1vh,104px)}
+#presets em{position:absolute;font-style:normal;font-size:12px;line-height:1.35;left:6px;top:6px;padding:2px 6px;color:#ffe0b1;background:#241a10da;border-radius:4px;pointer-events:none}
+#presets button:hover canvas{outline:1px solid #ecc28b}
+#presets button[aria-pressed=true] canvas{outline:2px solid var(--accent)}
+#lightFit{gap:5px;flex-wrap:nowrap;margin:5px 0 8px;min-height:27px}
+#fitStatus{position:absolute;white-space:nowrap;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#poseText{font-size:13px;color:#c5c8ce;flex:1;line-height:1.5;font-variant-numeric:tabular-nums}
+#follow{height:29px;font-size:14px;padding:0 1px;color:#c7cad1;gap:7px}
+#follow i{border-radius:16px;background:#575b64;width:29px;height:17px;position:relative}
+#follow i:before{content:"";position:absolute;top:3px;left:3px;width:11px;height:11px;border-radius:100%;background:#fcfcfc;transition:transform .16s}
+#follow[aria-checked=true]{color:#ffcb86}
+#follow[aria-checked=true] i{background:var(--accent)}
+#follow[aria-checked=true] i:before{transform:translateX(12px);background:#261a0d}
+#recipeInfo{min-height:25px;text-wrap:pretty;margin:4px 0 8px;color:#b5b8c1;font-size:13px;line-height:1.55}
+#recipeName{font-weight:550;font-size:14px;color:#f2e1c7;margin-right:9px}
+#lights{margin:7px 0 12px}
+@media(min-width:841px) and (max-width:1120px){
+ #counts button{padding-inline:10px}.striphead{gap:9px}#samples{padding-left:8px}#samples button{padding-inline:7px}
+ #presets button{flex-basis:74px;font-size:13px}.strip{padding-inline:14px}
+}
+@media(min-width:841px) and (max-width:965px){
+ .striphead strong{display:none}#bookmark{padding:0;gap:4px}
+ #presets button{flex-basis:68px}#presets{gap:7px}
+}
+@media(max-width:840px){
+ .striphead{margin-bottom:7px;gap:9px}#counts button{height:27px;padding-inline:12px}
+ #presets button{flex-basis:87px;font-size:13px;gap:4px}#presets canvas{height:59px}
+ #presets em{left:4px;top:4px;padding:1px 4px}#samples{padding-left:8px}
+ #recipeInfo{min-height:0}#poseText{font-size:14px}
+}
+@media(max-width:575px){
+ .striphead strong{display:none}.striphead{gap:7px}#counts button{padding-inline:9px}
+ #bookmark{font-size:0;gap:0;height:30px;padding-inline:3px}#bookmark svg{display:block;width:18px;height:18px}
+ #samples button{font-size:13px;padding-inline:7px}#samples{gap:3px;padding-left:6px}
+}
+@media(max-width:372px){
+ #counts button{padding-inline:6px;font-size:13px}#samples button{font-size:12px;padding-inline:5px}
+ #poseText{font-size:12px}#follow{font-size:13px}
+}
+
+/* A linked credit remains outside the photo canvas, including during export. */
+body{display:grid;grid-template-rows:auto auto minmax(0,1fr);height:100vh;height:100dvh}
+body>main{height:auto;min-height:0;grid-row:3;min-width:0}
+.project-credit{display:flex;align-items:center;justify-content:center;gap:8px;
+  font:500 14px/1.4 system-ui,sans-serif;color:#c9cbd0;text-decoration:none;
+  padding:4px 8px;background:#191a1d;border-bottom:1px solid var(--line)}
+.project-credit strong{color:#ffd395;font-weight:600}
+.project-credit:hover,.project-credit:focus-visible{color:var(--accent);text-decoration:underline}
+.project-credit:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+#guide .credits a{overflow-wrap:anywhere}
+@media(min-width:1150px){
+  body>header{grid-row:1;grid-column:1}
+  body>header .brand{margin-right:2px}
+  body>header .brand span{display:none}
+  body>header .import{margin-left:184px}
+  .project-credit{grid-row:1;grid-column:1;place-self:center start;
+    position:relative;margin-left:118px;padding:0 14px;display:grid;line-height:1.35;
+    grid-template-columns:auto auto;gap:1px 8px;border:0;border-left:1px solid #44464b}
+  .project-credit span{grid-row:2;grid-column:1 / -1}
+  .project-credit svg{grid-column:2;grid-row:1;color:var(--accent)}
+}
+@media(max-width:1149px){body>header{border-bottom:0}.project-credit{padding-top:0;padding-bottom:6px}}
+@media(max-width:355px){.project-credit{font-size:13px;gap:6px}}

@@ -1,0 +1,25 @@
+MediaPipe Tasks Vision, Copyright The MediaPipe Authors, Google. Apache License 2.0, see LICENSE.txt.
+The following software and model files are distributed locally, without a third-party inference server.
+runtime.js and runtime.wasm  Google LiteRT.js / @litertjs/core 2.6.0, Apache 2.0. Loader and module combined and modified to take an embedded WebAssembly binary.
+face_detector.tflite and face_landmarks_detector.tflite from the model below. Set dynamic batch to 1 in shape signatures for single photos, weights unchanged.
+face_landmarker.task   https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task
+Mesh connectivity adapted from the 852 face tessellation triangles in MediaPipe 0.10.21, with additional interpolated surfaces for the eyes and mouth.
+https://developers.google.com/edge/mediapipe/solutions/vision/face_landmarker
+The diffuse shading estimator uses real spherical harmonics. See Ramamoorthi and Hanrahan, An Efficient Representation for Irradiance Environment Maps, SIGGRAPH 2001.
+
+segment6.tflite   Google MediaPipe Selfie Segmenter, Apache 2.0.
+https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/1/selfie_segmenter.tflite
+
+Pose anchors adapted from the canonical face model (subset of XYZ vertex positions), Copyright The MediaPipe Authors, Apache 2.0.
+https://github.com/google-ai-edge/mediapipe/blob/master/mediapipe/modules/face_geometry/data/canonical_face_model.obj
+
+Orbital depth ratios are derived from the same Apache 2.0 MediaPipe canonical face mesh, and adapted to the detected eye, brow and cheek landmarks.
+
+Distribution notes for Yingguang Relight
+----------------------------------------
+The LiteRT loader is bundled with this project. Its missing upstream source
+map reference was removed. The WASM binary is provided alongside the loader.
+https://www.npmjs.com/package/@litertjs/core/v/2.6.0
+https://github.com/google-ai-edge/LiteRT
+The original MediaPipe topology and the coordinate subset in setups.js
+retain their upstream license. The project license covers original work only.

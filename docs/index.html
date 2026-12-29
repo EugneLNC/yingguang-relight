@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<!-- SPDX-License-Identifier: CPAL-1.0
+The contents of this file are subject to the Common Public Attribution License Version 1.0 (the “License”); you may not use this file except in compliance with the License. You may obtain a copy of the License at https://github.com/EugneLNC/yingguang-relight/blob/main/LICENSE. The License is based on the Mozilla Public License Version 1.1 but Sections 14 and 15 have been added to cover use of software over a computer network and provide for limited attribution for the Original Developer. In addition, Exhibit A has been modified to be consistent with Exhibit B.
+Software distributed under the License is distributed on an “AS IS” basis, WITHOUT WARRANTY OF ANY KIND, either express or implied. See the License for the specific language governing rights and limitations under the License.
+The Original Code is Yingguang Relight.
+The Initial Developer of the Original Code is EugneLNC. All portions of the code written by EugneLNC are Copyright (c) 2026 EugneLNC. All Rights Reserved.
+Third-party materials retain their own terms. See docs/engine/NOTICE.txt. -->
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#161719">
+<meta name="author" content="EugneLNC">
+<meta name="description" content="映光 · 在浏览器中导入一张人像，用单灯、双灯、三灯布光实时预览面部明暗变化。照片仅在本机处理。">
+<title>映光 · 三维人像布光</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="edit.css"></head>
+<body>
+<header>
+  <div class="brand"><svg width="31" height="31" viewBox="0 0 36 36" aria-hidden="true"><defs><linearGradient id="sun" x1="0" x2="1" y1="0" y2=".8"><stop stop-color="#ffe8a5"/><stop offset="1" stop-color="#f29746"/></linearGradient></defs><g transform="rotate(-35 18 18)" fill="url(#sun)"><path d="M16.5 1.5A16.6 16.6 0 0 0 16.5 34.5Z"/><rect x="19" y="1.5" width="3" height="33" rx="1.5"/><rect x="24.4" y="3" width="3" height="30" rx="1.5"/><rect x="29.8" y="7" width="3" height="22" rx="1.5"/></g></svg>映光<span>RELIGHT</span></div>
+  <button class="import secondary" id="upload" title="打开本地图片，也可以粘贴或拖入" data-i="add">导入照片</button>
+  <input id="file" type="file" accept="image/*" hidden>
+  <div class="space"></div>
+  <div class="history"><button class="icon" id="undo" title="撤销  Ctrl+Z" data-i="undo" disabled></button><button class="icon" id="redo" title="重做  Ctrl+Shift+Z" data-i="redo" disabled></button></div>
+  <button id="reset" data-i="reset" title="清除布光并还原原片"><span>重置</span></button>
+  <button id="shareLink" data-i="share" aria-label="分享工具" title="复制公开工具链接，不会分享照片和设置"><span>分享工具</span></button>
+  <span class="rule"></span>
+  <button id="compare" data-i="compare" aria-pressed="false" title="左右对比，按住空格查看原片">对比</button>
+  <button class="primary" id="download" data-i="save">导出<span>照片</span></button>
+</header>
+<a class="project-credit" href="https://github.com/EugneLNC/yingguang-relight" target="_blank" rel="noopener noreferrer" title="https://github.com/EugneLNC/yingguang-relight">
+  <strong>Yingguang Relight</strong> <span>© 2026 EugneLNC</span>
+  <svg aria-hidden="true" width="13" height="13" fill="none" viewBox="0 0 16 16"><path d="M3 13 13 3M4 3h9v9" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</a>
+<main>
+<section class="workspace">
+  <div class="toprow">
+    <div class="actions" id="modes">
+      <button data-mode="move" data-i="sun" aria-pressed="true">移动光源</button>
+      <button data-mode="area" data-i="focus" aria-pressed="false">面部范围</button>
+      <button data-mode="pan" class="icon" data-i="hand" aria-pressed="false" title="平移画面"></button>
+    </div>
+    <div class="space"></div>
+    <button id="pair" data-i="pair" aria-pressed="true" title="原片和成片并排查看">双图</button><div class="zoom"><button id="faceZoom" title="将面部置于画面中心">放大面部</button><button class="icon" id="minus" data-i="minus" title="缩小"></button><button id="fit" title="适应画面">100%</button><button class="icon" id="plus" data-i="add" title="放大"></button><button class="icon" id="fitbtn" title="适应画面" data-i="fit"></button></div>
+  </div>
+  <div id="stage">
+    <div id="beforeBox" hidden><canvas id="before"></canvas></div><span id="beforeTag" class="pairLabel" hidden>原片</span><span id="afterTag" class="pairLabel" hidden>布光后</span><div id="photo">
+      <canvas id="result"></canvas><canvas id="detail"></canvas><div id="origLayer"><canvas id="original"></canvas><canvas id="rawDetail"></canvas></div>
+      <div id="face" hidden><i></i><button data-h="x1" title="调整宽度"></button><button data-h="x2" title="调整宽度"></button><button data-h="y1" title="调整高度"></button><button data-h="y2" title="调整高度"></button></div>
+      <button id="nose" data-h="nose" title="拖动至鼻尖" aria-label="鼻尖" hidden></button><div id="lamp" title="拖动改变光源方向"><div data-i="sun"></div></div>
+    </div>
+    <div id="split" hidden><div id="splitline"><b data-i="split"></b></div><span>原片</span><span>布光后</span></div>
+    <div id="hold" hidden>原片</div>
+    <div id="areaTip" hidden>白点调整面框，金点对齐鼻尖 <button id="doneArea">完成</button></div>
+    <canvas id="inspection" aria-label="三维面部网格，拖动旋转，双击回正" hidden></canvas><div id="legend" hidden></div><div id="busy">正在载入照片…</div>
+  </div>
+  <div class="status"><span id="filename"></span><span id="dims"></span><span class="space"></span><div id="layers"><button data-pass="photo" aria-pressed="true">照片</button><button data-pass="albedo" title="查看原光校正后的底色，不显示新光源">底色</button><button id="meshBtn" data-pass="mesh" title="拖动旋转检查三维面部网格">网格</button><button data-pass="shadow" title="橙色显示光源受遮挡的区域" aria-pressed="false">投影</button><button data-pass="depth" title="越亮代表越靠近镜头" aria-pressed="false">深度</button></div><span class="space"></span><span id="tip">拖动画面调整灯位</span></div>
+  <div class="strip"><div class="striphead"><strong>布光预设</strong>
+    <div id="counts" role="group" aria-label="灯光数量">
+      <button data-count="1" aria-pressed="true">单灯</button>
+      <button data-count="2" aria-pressed="false">双灯</button>
+      <button data-count="3" aria-pressed="false">三灯</button>
+    </div><div id="samples"><button id="demo" title="重新载入生成的示例人像">示例人像</button></div><span class="space"></span><button id="bookmark" aria-label="保存当前设置" title="保存当前设置" data-i="bookmark">保存当前设置</button></div>
+    <div id="presets"></div>
+  </div>
+</section>
+<aside aria-label="三维布光设置">
+<div id="studioPanel">
+  <section class="block first">
+    <div class="sectionhead"><h2>三维布光</h2><span class="space"></span><button id="flip" title="只把当前灯的左右位置互换">左右换边</button><button class="icon" id="help" title="操作说明" data-i="help"></button></div>
+    <div id="lightFit">
+      <span id="fitStatus">准备面部网格</span>
+      <span id="poseText" aria-live="polite">正在估计面部朝向…</span>
+      <button id="follow" role="switch" aria-checked="true" title="开启时预设会适应脸部朝向和原光。关闭后使用固定灯位。">跟随脸向<i aria-hidden="true"></i></button>
+    </div>
+    <div id="recipeInfo" aria-live="polite"><strong id="recipeName"></strong><span id="recipeDesc"></span></div>
+    <div id="lights"></div>
+    <div class="labelhead"><span>灯位</span><span id="word"></span><span class="space"></span><button id="powerSwitch" role="switch" aria-label="开关所选灯光" aria-checked="true"></button></div>
+    <div id="rigViews"><button data-view="iso" aria-pressed="true">立体</button><button data-view="front">正面</button><button data-view="top">俯视</button><button data-view="side">侧面</button></div>
+    <canvas id="rig" tabindex="0" role="group" aria-label="三维灯位，拖动小灯或按方向键移动，按上下翻页键调节前后"></canvas>
+    <div id="rigHint"><span id="viewHint">拖灯调整左右、上下</span><span class="space"></span><span id="distance"></span></div>
+    <div id="xyz"></div>
+    <details id="byAngle"><summary>按角度与距离调节</summary><div class="dir">
+      <canvas width="320" height="320" id="globe" tabindex="0" role="group" aria-label="拖动光球，或使用方向键调整灯位"></canvas>
+      <div id="angles"></div>
+    </div><div id="distCtrl"></div></details>
+  </section>
+  <section class="block" id="lighting">
+    <div class="sectionhead"><h2>光线参数</h2><span class="space"></span><button id="lampReset" data-i="reset" class="icon" title="还原本盏灯的参数"></button></div>
+    <div id="sliders"></div>
+    <div class="colorRow"><span>灯光颜色</span><span class="space"></span><button id="white" aria-pressed="true">色温</button><label class="chip" id="chipLbl" title="选择自定义灯色"><input type="color" value="#ffc596" id="custom">自定义</label></div>
+  </section>
+  <section class="block" id="env">
+    <div class="sectionhead"><h2>环境与阴影</h2></div>
+    <div id="ambient"></div>
+    <details id="originalLight">
+      <summary>原光校正</summary>
+      <p>需要改变主光方向时再增加去原光强度，注意保留鼻翼和下巴的自然阴影。</p>
+      <div id="correction"></div>
+    </details>
+    <div id="form"></div>
+    <button id="auto" class="secondary" data-i="focus">重新定位面部</button>
+  </section>
+  </div><div class="privacy" data-i="lock">新导入的照片仅在本机处理</div>
+</aside>
+</main>
+<dialog id="shareBox" aria-label="分享工具"><div class="sectionhead"><h2>分享公开工具</h2><span class="space"></span><button id="closeShare" class="icon" title="关闭链接" data-i="close"></button></div>
+  <p>复制以下链接发给朋友。链接只打开工具，不包含你正在编辑的照片和设置。</p><input id="publicURL" readonly aria-label="公开工具链接">
+</dialog>
+<dialog id="guide">
+  <div class="sectionhead"><h2>如何布光</h2><span class="space"></span><button class="icon" id="close" data-i="close" title="关闭"></button></div>
+  <p><b>先选灯数。</b>单灯看鼻影和颧骨，双灯控制补光或轮廓，三灯兼顾脸部与发缘。首次切换灯数时，会优先应用带「推荐」标记的方案。再点其他缩略图试光。</p>
+  <p><b>跟随脸向。</b>从面部网格估计左右转头、抬头低头和倾斜角度。角度以画面为准。预设会调整灯位，并参考两颊亮度控制补光。关闭后可以比较固定灯位。未可靠识别朝向时会用固定灯位。</p>
+  <p><b>换照片。</b>自动推荐会随新照片变化。手动点过缩略图后，换照片保留该方案并重算灯位。开启跟随时保存的是相对灯位，关闭时保存的是固定灯位。选择新预设会替换手调参数，可以撤销。单张照片的估计角度有误差，遮挡或大侧脸建议手动微调。</p>
+  <p><b>调整灯位。</b>在照片上拖动可调左右和高度，在「俯视」或「侧面」视图中可调前后。X 向右、Y 向上、Z 朝向镜头，距离以脸宽为单位。单灯点「左右换边」，多灯点「整组换边」，可以比较两侧投影。</p>
+  <p><b>对比效果。</b>按住空格看原片，或点「对比」拖动分界线。放大面部后，若灯光偏离五官，可在「面部范围」中调整面框，让金点对准鼻尖。</p>
+  <p><b>减弱原来的阴影。</b>需要改变主光方向时，展开「原光校正」，逐步增加去原光强度。在「底色」中能看到校正效果，切回「照片」再调新灯。去光过多会损失面部起伏。</p>
+  <p><b>光影估算。</b>面部网格用于估计轮廓和投影。人像分割将人物与背景分开，让脖颈、肩膀与面部的受光衔接更自然。单张照片无法准确恢复所有遮挡、原始光源或过曝细节。</p>
+  <p>照片在本机处理。保存设置仅记录布光参数。导出 PNG 时长边最多 6000 像素，总像素最多 1600 万。</p>
+<p class="credits">Yingguang Relight　© 2026 EugneLNC<br><a href="https://github.com/EugneLNC/yingguang-relight" target="_blank" rel="noopener noreferrer">https://github.com/EugneLNC/yingguang-relight</a><br><a href="LICENSE.txt" target="_blank" rel="noopener">项目许可 CPAL-1.0</a></p>
+<p class="credits">开源组件　MediaPipe · LiteRT.js · <a href="engine/NOTICE.txt" target="_blank" rel="noopener">组件说明</a> · <a href="engine/LICENSE.txt" target="_blank" rel="noopener">Apache 2.0</a></p></dialog>
+<div id="drop" hidden>松开以导入照片</div><div id="toast" role="status" aria-live="polite" hidden></div>
+<script src="locator.js"></script><script src="anchors.js"></script><script src="landmarks.js"></script><script src="inverse.js"></script><script src="blaze.js"></script><script src="mesh.js"></script><script src="inspect.js"></script><script src="light.js"></script><script src="rig3d.js"></script><script src="setups.js"></script><script src="app.js"></script>
+</body></html>

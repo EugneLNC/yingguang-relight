@@ -1,0 +1,19 @@
+{
+  "name": "yingguang-relight",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Real-time 3D portrait relighting in the browser",
+  "author": "EugneLNC (https://github.com/EugneLNC)",
+  "license": "CPAL-1.0",
+  "repository": {"type": "git", "url": "git+https://github.com/EugneLNC/yingguang-relight.git"},
+  "engines": {"node": ">=22.12"},
+  "scripts": {
+    "test": "node tests/release.cjs && node tests/pose.cjs && node tests/relight.cjs",
+    "preview:strip": "node tests/relight.cjs --strip"
+  },
+  "devDependencies": {
+    "@napi-rs/canvas": "0.1.100",
+    "sharp": "0.35.6"
+  }
+}
